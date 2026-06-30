@@ -1,0 +1,25 @@
+# ---- Core ML (tabular) ----
+pandas==2.2.2
+numpy==1.26.4
+scikit-learn==1.4.2
+lightgbm==4.3.0          # gradient boosting — best-in-class on tabular data
+shap==0.45.1             # global explainability plot (train time)
+joblib==1.4.2            # model persistence
+
+# ---- Experiment tracking & plots ----
+mlflow==2.13.0
+matplotlib==3.8.4
+# setuptools 81 removed bundled pkg_resources, which mlflow still imports.
+setuptools<81
+
+# ---- Serving ----
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+
+# ---- Dashboard ----
+streamlit==1.35.0
+requests==2.32.3
+
+# ---- Tests ----
+pytest==8.2.2
+httpx==0.27.0            # FastAPI TestClient dependency

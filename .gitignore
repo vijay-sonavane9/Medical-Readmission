@@ -1,0 +1,27 @@
+# ---- Data & model artifacts ----
+data/
+artifacts/*
+!artifacts/.gitkeep
+*.joblib
+*.pkl
+
+# ---- MLflow ----
+mlruns/
+mlartifacts/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---- Envs / IDE / OS ----
+.venv/
+venv/
+env/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env

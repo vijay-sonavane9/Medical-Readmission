@@ -1,0 +1,3 @@
+# Keeps the artifacts/ directory in version control so the Docker build's
+# COPY step works before training. Trained files (model.joblib, *.json,
+# *.png) are gitignored.
