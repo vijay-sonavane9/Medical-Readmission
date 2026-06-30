@@ -36,6 +36,7 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
     roc_auc_score,
+    roc_curve,
 )
 
 from data import get_splits, load_and_engineer, prepare
@@ -137,9 +138,18 @@ def main() -> None:
         calibrated = CalibratedClassifierCV(base, method="isotonic", cv="prefit")
         calibrated.fit(X_val, y_val)
 
+        # ---- Choose the decision threshold on the validation set ----
+        # With calibrated probabilities on an imbalanced problem, 0.5 is the
+        # wrong cutoff (almost nothing exceeds it). Pick the threshold that
+        # maximizes Youden's J (TPR - FPR) — a standard, defensible choice for
+        # a screening tool that should actually catch high-risk patients.
+        proba_val = calibrated.predict_proba(X_val)[:, 1]
+        fpr, tpr, thr = roc_curve(y_val, proba_val)
+        threshold = float(thr[np.argmax(tpr - fpr)])
+
         # ---- Evaluate on the held-out test set ----
         proba = calibrated.predict_proba(X_test)[:, 1]
-        y_pred = (proba >= 0.5).astype(int)
+        y_pred = (proba >= threshold).astype(int)
         metrics = {
             "auroc": round(float(roc_auc_score(y_test, proba)), 4),
             "auprc": round(float(average_precision_score(y_test, proba)), 4),
@@ -147,6 +157,7 @@ def main() -> None:
             "precision": round(
                 float(precision_score(y_test, y_pred, zero_division=0)), 4
             ),
+            "threshold": round(threshold, 4),
         }
         mlflow.log_metrics(metrics)
         print("Test metrics:", metrics)
